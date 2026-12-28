@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overlay Bintang</title>
+<style>
+html,body{margin:0;background:transparent;font-family:sans-serif;font-weight:bold}
+#card{display:inline-flex;align-items:center;gap:4vw;padding:3vw 6vw 3vw 3vw;border:.6vw solid;border-radius:5vw;white-space:nowrap}
+#logo{width:19vw;height:20vw;object-fit:contain}
+#tier{font-size:6vw}#star{font-size:10vw;color:#fff}#score{font-size:5vw}
+small{display:block;font-size:2.5vw;color:#ccc}
+[hidden]{display:none!important}
+</style>
+<div id="card" hidden><img id="logo" alt="">
+<div><div id="tier"></div><div id="star"></div><div id="score"></div><small>Data: Rone Arena API</small></div></div>
+<script>
+const q = new URLSearchParams(location.search), el = id => document.getElementById(id);
+const url = q.get('db') + '/card/' + encodeURIComponent(q.get('id')) + '.json';
+async function update() {
+  try {
+    const d = await (await fetch(url, {cache: 'no-store'})).json();
+    if (d) {
+      const card = el('card');
+      card.hidden = false;
+      card.style.background = `linear-gradient(135deg,${d.top},${d.bottom})`;
+      card.style.borderColor = d.border;
+      card.style.color = d.accent;
+      el('tier').textContent = d.tier;
+      el('tier').hidden = !d.showTier;
+      el('star').textContent = '★ ' + d.star;
+      el('star').hidden = !d.showStar;
+      const parts = [];
+      if (d.showScore) parts.push('WIN ' + d.win + ' | LOSE ' + d.lose);
+      if (d.showWs) parts.push('WS ' + d.ws);
+      el('score').textContent = parts.join(' | ');
+      el('logo').hidden = !(d.showLogo && d.logo);
+      if (d.logo && el('logo').getAttribute('src') !== d.logo) el('logo').src = d.logo;
+    }
+  } catch (e) {}
+  setTimeout(update, 3000);
+}
+update();
+</script>
