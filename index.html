@@ -7,17 +7,6 @@ html,body{margin:0;background:transparent;font-family:sans-serif;font-weight:bol
 #tier{font-size:6vw}#star{font-size:10vw;color:#fff}#score{font-size:5vw}
 small{display:block;font-size:2.5vw;color:#ccc}
 [hidden]{display:none!important}
-body{padding:2vw}
-#star span{color:#f0c85a}
-#card{position:relative;overflow:hidden}
-.a1{animation:float 2.4s ease-in-out infinite}
-.a2{animation:breathe 2.4s ease-in-out infinite}
-.a3::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,#fff6 50%,transparent 60%);animation:shine 2.8s linear infinite}
-.a4{animation:bounce .8s ease-in-out infinite alternate}
-@keyframes float{0%,100%{transform:translateY(-1.5vw)}50%{transform:translateY(1.5vw)}}
-@keyframes breathe{0%,100%{transform:scale(.97)}50%{transform:scale(1.02)}}
-@keyframes shine{0%{transform:translateX(-100%)}40%,100%{transform:translateX(100%)}}
-@keyframes bounce{to{transform:translateY(-1.8vw)}}
 </style>
 <div id="card" hidden><img id="logo" alt="">
 <div><div id="tier"></div><div id="star"></div><div id="score"></div><small>Data: Rone Arena API</small></div></div>
@@ -35,14 +24,14 @@ async function update() {
       card.style.color = d.accent;
       el('tier').textContent = d.tier;
       el('tier').hidden = !d.showTier;
-      el('star').innerHTML = '<span>★</span> ' + Number(d.star);
-      card.className = 'a' + Number(q.get('anim') || 0);
+      el('star').textContent = '★ ' + d.star;
       el('star').hidden = !d.showStar;
       const parts = [];
       if (d.showScore) parts.push('WIN ' + d.win + ' | LOSE ' + d.lose);
       if (d.showWs) parts.push('WS ' + d.ws);
       el('score').textContent = parts.join(' | ');
-      el('logo').hidden = !(d.showLogo && d.logo);
+      el('logo').hidden = d.showLogo && !d.logo;
+      el('logo').style.visibility = d.showLogo ? '' : 'hidden';
       if (d.logo && el('logo').getAttribute('src') !== d.logo) el('logo').src = d.logo;
     }
   } catch (e) {}
